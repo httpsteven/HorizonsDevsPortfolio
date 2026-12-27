@@ -1,170 +1,57 @@
 <script>
-    import { theme, toggleTheme } from '../stores/themeStore';
-    import { onMount } from 'svelte';
-  
-    let isDark = true;
-  
-    // Listen for theme changes
-    onMount(() => {
-      theme.subscribe((value) => {
-        isDark = value === 'dark';
-        document.documentElement.setAttribute('data-theme', value);
-      });
-    });
-  
-    function handleToggle() {
-      toggleTheme();
-    }
-  </script>
-  
-  <style>
-    .theme-switch {
-      --toggle-size: 20px;
-      --container-width: 3.5em;
-      --container-height: 1.8em;
-      --container-light-bg: #7e7f9a;
-      --container-dark-bg: #323232;
-      --circle-container-diameter: 2em;
-      --sun-moon-diameter: 1.5em;
-      --sun-bg: #ecca2f;
-      --moon-bg: #c4c9d1;
-      --spot-color: #959db1;
-      --circle-container-offset: calc((var(--circle-container-diameter) - var(--container-height)) / 2 * -1);
-    }
-  
-    .theme-switch {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      margin-left: 1rem;
-    }
-  
-    .checkbox {
-      display: none;
-    }
-  
-    .container {
-      width: var(--container-width);
-      height: var(--container-height);
-      background-color: #f2f1ec;
-      border-radius: 6.25em;
-      overflow: hidden;
-      cursor: pointer;
-      position: relative;
-      transition: 0.5s cubic-bezier(0, -0.02, 0.4, 1.25);
-      display: flex;
-      align-items: center;
-      box-shadow: 0px 0px 2px;
-    }
-  
-    .checkbox:checked + .container {
-      background-color: var(--container-dark-bg);
-    }
-  
-    .circle-container {
-      width: var(--circle-container-diameter);
-      height: var(--circle-container-diameter);
-      background-color: rgba(255, 255, 255, 0.1);
-      position: absolute;
-      left: var(--circle-container-offset);
-      top: 50%;
-      transform: translateY(-50%);
-      border-radius: 6.25em;
-      transition: 0.3s cubic-bezier(0, -0.02, 0.35, 1.17);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  
-    .checkbox:checked + .container .circle-container {
-      left: calc(100% - var(--circle-container-offset) - var(--circle-container-diameter));
-    }
-  
-    .sun-moon-container {
-      pointer-events: auto;
-      position: relative;
-      z-index: 2;
-      width: var(--sun-moon-diameter);
-      height: var(--sun-moon-diameter);
-      margin: auto;
-      border-radius: 6.25em;
-      background-color: var(--sun-bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  
-    .checkbox:checked + .container .sun-moon-container {
-      background-color: var(--moon-bg);
-    }
-  
-    .moon, .sun {
-      width: 100%;
-      height: 100%;
-      border-radius: inherit;
-      position: relative;
-    }
-  
-    .sun {
-      display: block;
-      background-color: var(--sun-bg);
-    }
-  
-    .checkbox:checked + .container .sun {
-      display: none;
-    }
-  
-    .moon {
-      display: none;
-      background-color: var(--moon-bg);
-    }
-  
-    .checkbox:checked + .container .moon {
-      display: block;
-    }
-  
-    .spot {
-      position: absolute;
-      background-color: var(--spot-color);
-      border-radius: 50%;
-    }
-  
-    .spot:nth-of-type(1) {
-      width: 0.45em;
-      height: 0.45em;
-      top: 0.45em;
-      left: 0.2em;
-    }
-  
-    .spot:nth-of-type(2) {
-      width: 0.25em;
-      height: 0.25em;
-      top: 0.6em;
-      left: 0.85em;
-    }
-  
-    .spot:nth-of-type(3) {
-      width: 0.15em;
-      height: 0.15em;
-      top: 0.2em;
-      left: 0.5em;
-    }
-  </style>
-  
-  <label class="theme-switch">
-    <input type="checkbox" class="checkbox" bind:checked={isDark} on:change={handleToggle} />
-    <div class="container">
-      <div class="circle-container">
-        <div class="sun-moon-container">
-          <div class="sun"></div>
-          <div class="moon">
-            <div class="spot"></div>
-            <div class="spot"></div>
-            <div class="spot"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </label>
-  
+	import { theme, toggleTheme } from '../stores/themeStore';
+
+	$: isDark = $theme === 'dark';
+</script>
+
+<button
+	class="toggle"
+	on:click={toggleTheme}
+	aria-label="Switch to {isDark ? 'light' : 'dark'} theme"
+	title="Switch to {isDark ? 'light' : 'dark'} theme"
+>
+	{#if isDark}
+		<!-- Sun -->
+		<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+			<circle cx="12" cy="12" r="4.5" fill="currentColor" />
+			<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+				<path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4" />
+				<path d="M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M19.2 4.8l-1.7 1.7M6.5 17.5l-1.7 1.7" />
+			</g>
+		</svg>
+	{:else}
+		<!-- Moon -->
+		<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+			<path
+				fill="currentColor"
+				d="M20.5 14.4A8.6 8.6 0 019.6 3.5a8.7 8.7 0 102.6 17 8.7 8.7 0 008.3-6.1z"
+			/>
+		</svg>
+	{/if}
+</button>
+
+<style>
+	.toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		/* 44px touch minimum; the ring itself stays visually 36px via padding */
+		width: 44px;
+		height: 44px;
+		background: none;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		color: var(--text-muted);
+		cursor: pointer;
+		transition:
+			color 0.25s var(--ease),
+			border-color 0.25s var(--ease),
+			transform 0.4s var(--ease);
+	}
+
+	.toggle:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+		transform: rotate(25deg);
+	}
+</style>

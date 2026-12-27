@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Design tokens — the only place colors, type, and spacing are defined.
+   Components read these variables; they never redeclare them.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=League+Spartan:wght@700;800;900&display=swap');
+
+:root {
+	/* Type */
+	--font-display: 'League Spartan', system-ui, sans-serif;
+	--font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+	/* Modular scale, 1.25 ratio, fluid at the top end */
+	--step--1: 0.833rem;
+	--step-0: 1rem;
+	--step-1: 1.25rem;
+	--step-2: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+	--step-3: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+	--step-4: clamp(2.2rem, 1.6rem + 3vw, 4rem);
+
+	/* Spacing */
+	--space-1: 0.5rem;
+	--space-2: 1rem;
+	--space-3: 1.5rem;
+	--space-4: 2.5rem;
+	--space-5: 4rem;
+	--space-6: 6rem;
+	--space-7: 9rem;
+
+	--radius-sm: 8px;
+	--radius: 14px;
+	--radius-lg: 22px;
+	--radius-full: 999px;
+
+	--measure: 62ch;
+	--container: 1080px;
+
+	--ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+	/* --- Dark (default) --- */
+	--bg: #0a0a0a;
+	--surface: rgba(255, 255, 255, 0.028);
+	--surface-hover: rgba(255, 255, 255, 0.055);
+	--border: rgba(255, 255, 255, 0.1);
+	--border-strong: rgba(255, 255, 255, 0.2);
+
+	--text: #ededec;
+	--text-muted: #9a9792;
+	/* Carries real information (dates, statuses) — kept above WCAG AA 4.5:1 */
+	--text-faint: #7d7a75;
+
+	--accent: #e53d00;
+	--accent-hover: #ff5722;
+	--accent-contrast: #ffffff;
+	--accent-wash: rgba(229, 61, 0, 0.12);
+
+	--grid-line: rgba(255, 255, 255, 0.07);
+	--glow-1: rgba(229, 61, 0, 0.16);
+	--glow-2: rgba(120, 60, 200, 0.09);
+
+	color-scheme: dark;
+}
+
+[data-theme='light'] {
+	--bg: #f2f1ec;
+	--surface: rgba(20, 18, 16, 0.032);
+	--surface-hover: rgba(20, 18, 16, 0.06);
+	--border: rgba(20, 18, 16, 0.13);
+	--border-strong: rgba(20, 18, 16, 0.26);
+
+	--text: #1c1a18;
+	--text-muted: #5a5751;
+	/* Carries real information (dates, statuses) — kept above WCAG AA 4.5:1 */
+	--text-faint: #6d6a65;
+
+	/* Darkened for contrast on cream — same brand hue, readable as body accent */
+	--accent: #c43400;
+	--accent-hover: #e53d00;
+	--accent-contrast: #ffffff;
+	--accent-wash: rgba(196, 52, 0, 0.1);
+
+	--grid-line: rgba(20, 18, 16, 0.09);
+	--glow-1: rgba(229, 61, 0, 0.13);
+	--glow-2: rgba(120, 60, 200, 0.07);
+
+	color-scheme: light;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+	/* Sticky nav clearance for anchor jumps */
+	scroll-padding-top: 6rem;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-size: var(--step-0);
+	line-height: 1.65;
+	overflow-x: hidden;
+	-webkit-font-smoothing: antialiased;
+	transition:
+		background-color 0.4s var(--ease),
+		color 0.4s var(--ease);
+}
+
+h1,
+h2,
+h3,
+h4 {
+	line-height: 1.15;
+	text-wrap: balance;
+	margin: 0;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: inherit;
+}
+
+img,
+video {
+	max-width: 100%;
+	height: auto;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+::selection {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+/* ==========================================================================
+   Shared layout + section furniture
+   ========================================================================== */
+
+.section {
+	max-width: var(--container);
+	margin: 0 auto;
+	padding: var(--space-7) var(--space-3);
+}
+
+/* Small mono label that sits above every section heading */
+.eyebrow {
+	font-family: var(--font-mono);
+	font-size: var(--step--1);
+	font-weight: 500;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--accent);
+	margin: 0 0 var(--space-2);
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.eyebrow::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--border);
+}
+
+.section-title {
+	font-family: var(--font-sans);
+	font-size: var(--step-3);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	margin-bottom: var(--space-4);
+}
+
+.lede {
+	font-size: var(--step-1);
+	line-height: 1.6;
+	color: var(--text-muted);
+	max-width: var(--measure);
+}
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

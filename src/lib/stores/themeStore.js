@@ -1,22 +1,29 @@
 import { writable } from 'svelte/store';
+import { browser } from '$app/environment';
 
-// Check localStorage for theme preference or use system preference
+/**
+ * Theme is applied as `data-theme` on <html>, and mirrored to localStorage.
+ * The initial value is also resolved by an inline script in app.html so the
+ * page paints in the right theme immediately (no flash on load).
+ */
 const getInitialTheme = () => {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-        return localStorage.getItem('theme');
-    }
-    return 'dark'; // Default to dark mode if no preference is found
+	if (!browser) return 'dark';
+
+	const stored = localStorage.getItem('theme');
+	if (stored === 'light' || stored === 'dark') return stored;
+
+	// No stored choice — follow the OS.
+	return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 };
 
 export const theme = writable(getInitialTheme());
 
-// Subscribe to changes and store in localStorage
 theme.subscribe((value) => {
-    if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('theme', value);
-    }
+	if (!browser || !value) return;
+	localStorage.setItem('theme', value);
+	document.documentElement.setAttribute('data-theme', value);
 });
 
 export function toggleTheme() {
-    theme.update((current) => (current === 'light' ? 'dark' : 'light'));
+	theme.update((current) => (current === 'light' ? 'dark' : 'light'));
 }

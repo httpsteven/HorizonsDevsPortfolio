@@ -1,49 +1,127 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <link rel="icon" href="%sveltekit.assets%/favicon.png" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  %sveltekit.head%
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-TC1G183JHT"></script>
-  <script>
-    function gtag(){dataLayer.push(arguments);}
-    window.dataLayer = window.dataLayer || [];
-    gtag("js", new Date());
-    gtag("config", "G-TC1G183JHT");
-  </script>
-  <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Horizons Devs - Leading Website and Software Design Services in El Paso, Texas. We create custom web and software solutions tailored to your business needs." />
-  <link rel="canonical" href="https://www.horizonsdevs.com/" />
-  <meta name="keywords" content="website developer El Paso, web designer El Paso, software design El Paso, custom websites El Paso, Horizons Devs, El Paso TX, responsive web design, e-commerce websites, mobile-friendly websites, SEO services El Paso, local web development, Texas web design, El Paso software solutions, custom web applications, UX/UI design El Paso, small business websites, professional web developer, El Paso digital marketing, affordable web design, El Paso tech services, top web developers, web development company, creative web design, web hosting El Paso, El Paso web agency, custom software development, full-stack developer El Paso, business website solutions, El Paso tech support" />
-  <meta property="og:title" content="Horizons Devs - Website and Software Design in El Paso, TX" />
-  <meta property="og:description" content="Horizons Devs provides top-notch website and software design services in El Paso, Texas. Our team creates custom solutions tailored to your business needs." />
-  <meta property="og:url" content="https://www.horizonsdevs.com" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Horizons Devs - Website and Software Design in El Paso, TX" />
-  <meta name="twitter:description" content="Horizons Devs provides top-notch website and software design services in El Paso, Texas. Our team creates custom solutions tailored to your business needs." />
-  <meta name="robots" content="index, follow" />
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": "Horizons Devs",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "El Paso",
-        "addressRegion": "TX",
-        "postalCode": "79912",
-        "addressCountry": "US"
-      },
-      "telephone": "9152010892",
-      "url": "https://www.horizonsdevs.com",
-      "description": "Horizons Devs - Leading Website and Software Design Services in El Paso, Texas."
-    }
-  </script>
-  <title>Horizons Devs - Website and Software Design in El Paso, TX</title>
-</head>
-<body data-sveltekit-preload-data="hover">
-  <noscript>You need to enable JavaScript to run this app.</noscript>
-  <div style="display: contents">%sveltekit.body%</div>
-</body>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<!-- Resolve the theme before first paint so the page never flashes the wrong one. -->
+		<script>
+			(function () {
+				try {
+					var stored = localStorage.getItem('theme');
+					var theme =
+						stored === 'light' || stored === 'dark'
+							? stored
+							: window.matchMedia('(prefers-color-scheme: light)').matches
+								? 'light'
+								: 'dark';
+					document.documentElement.setAttribute('data-theme', theme);
+				} catch (e) {
+					document.documentElement.setAttribute('data-theme', 'dark');
+				}
+			})();
+		</script>
+
+		%sveltekit.head%
+
+		<!-- Favicons and Icons -->
+		<link rel="icon" href="/favicon.png" sizes="any" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/icon_16x16.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/icon_32x32.png" />
+		<link rel="icon" type="image/png" sizes="48x48" href="/icon_48x48.png" />
+		<link rel="icon" type="image/png" sizes="64x64" href="/icon_64x64.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/icon_180x180.png" />
+		<link rel="icon" type="image/png" sizes="256x256" href="/icon_256x256.png" />
+		<link rel="icon" type="image/png" sizes="512x512" href="/icon_512x512.png" />
+
+		<!-- Social Preview (OG + Twitter) -->
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="Steven Carrillo — Software Developer" />
+		<meta
+			property="og:description"
+			content="Full-stack developer in El Paso, Texas. I work as a mainframe operator, building internal tooling, automation, and web apps."
+		/>
+		<meta property="og:image" content="https://stevencarrillo.net/og_image.png" />
+		<meta property="og:url" content="https://stevencarrillo.net" />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="Steven Carrillo — Software Developer" />
+		<meta
+			name="twitter:description"
+			content="Full-stack developer in El Paso, Texas. I work as a mainframe operator, building internal tooling, automation, and web apps."
+		/>
+		<meta name="twitter:image" content="https://stevencarrillo.net/og_image.png" />
+
+		<!-- SEO Meta -->
+		<meta
+			name="description"
+			content="Steven Carrillo — full-stack software developer in El Paso, Texas. Internal tooling, automation, and side projects."
+		/>
+		<meta name="author" content="Steven Carrillo" />
+		<meta name="robots" content="index, follow" />
+		<link rel="canonical" href="https://stevencarrillo.net" />
+
+		<!-- Structured Data -->
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "Person",
+				"name": "Steven Carrillo",
+				"url": "https://stevencarrillo.net",
+				"image": "https://stevencarrillo.net/icon_512x512.png",
+				"jobTitle": ["Software Developer", "Mainframe Operator"],
+				"description": "Full-stack software developer in El Paso, Texas. Works as a mainframe operator at a financial institution, building internal tooling and automation.",
+				"alumniOf": {
+					"@type": "CollegeOrUniversity",
+					"name": "The University of Texas at El Paso"
+				},
+				"address": {
+					"@type": "PostalAddress",
+					"addressLocality": "El Paso",
+					"addressRegion": "TX",
+					"addressCountry": "US"
+				},
+				"email": "mailto:me@stevencarrillo.net",
+				"sameAs": [
+					"https://github.com/httpsteven",
+					"https://linkedin.com/in/steven-carrillo-aa0329228/"
+				]
+			}
+		</script>
+
+		<!-- Google Tag Manager -->
+		<script>
+			(function (w, d, s, l, i) {
+				w[l] = w[l] || [];
+				w[l].push({
+					'gtm.start': new Date().getTime(),
+					event: 'gtm.js'
+				});
+				var f = d.getElementsByTagName(s)[0],
+					j = d.createElement(s),
+					dl = l != 'dataLayer' ? '&l=' + l : '';
+				j.async = true;
+				j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+				f.parentNode.insertBefore(j, f);
+			})(window, document, 'script', 'dataLayer', 'GTM-PP8XHRMQ');
+		</script>
+		<!-- End Google Tag Manager -->
+
+		<title>Steven Carrillo — Software Developer</title>
+	</head>
+
+	<body data-sveltekit-preload-data="hover">
+		<!-- Google Tag Manager (noscript) -->
+		<noscript
+			><iframe
+				src="https://www.googletagmanager.com/ns.html?id=GTM-PP8XHRMQ"
+				height="0"
+				width="0"
+				style="display: none; visibility: hidden"
+			></iframe
+		></noscript>
+		<!-- End Google Tag Manager (noscript) -->
+
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
 </html>

@@ -1,165 +1,233 @@
 <script>
-    import { theme } from '../stores/themeStore';
+	import { site } from '$lib/content.js';
 
-    let currentTheme = 'dark';
+	const SCRIPT_ENDPOINT =
+		'https://script.google.com/macros/s/AKfycbzRAqY8kH_9vF3l4eja0pzMBsgWwdyyqjVBIcAQSCVYOOkW-TLxSkhoUdKHRCJFB-UrQQ/exec';
 
-    // Subscribe to theme changes
-    theme.subscribe(value => {
-        currentTheme = value;
-    });
+	/** @type {'idle' | 'sending' | 'success' | 'error'} */
+	let status = 'idle';
+
+	async function handleSubmit(event) {
+		const form = event.target;
+		const data = new FormData(form);
+
+		try {
+			status = 'sending';
+			const res = await fetch(SCRIPT_ENDPOINT, { method: 'POST', body: data });
+			status = res.ok ? 'success' : 'error';
+			if (res.ok) form.reset();
+		} catch {
+			status = 'error';
+		}
+	}
+
+	const links = [
+		{ label: 'Email', value: site.email, href: `mailto:${site.email}` },
+		{ label: 'GitHub', value: '@httpsteven', href: site.github },
+		{ label: 'LinkedIn', value: 'Steven Carrillo', href: site.linkedin }
+	];
 </script>
 
-<section id="contact" class="contact-section" data-theme={currentTheme}>
-    <div class="contact-container">
-        <!-- Left Side: Form -->
-        <div class="contact-form">
-            <h2>Get in Touch</h2>
-            <form action="https://formspree.io/f/xyzejkqo" method="POST">
-                <div class="input-group">
-                    <label for="name">Name</label>
-                    <input type="text" name="name" placeholder="Your Name" required />
-                </div>
-                <div class="input-group">
-                    <label for="email">Email</label>
-                    <input type="email" name="email" placeholder="Your Email" required />
-                </div>
-                <div class="input-group">
-                    <label for="message">Message</label>
-                    <textarea name="message" placeholder="Your Message" required></textarea>
-                </div>
-                <button type="submit">Send Message</button>
-            </form>
-        </div>
+<div class="section">
+	<p class="eyebrow">Contact</p>
+	<h2 class="section-title">Say hello</h2>
+	<p class="lede">
+		Questions, ideas, or you just want to argue about switches — all welcome. I read everything.
+	</p>
 
-        <!-- Right Side: Contact Info -->
-        <div class="contact-info">
-            <h2>Contact Us</h2>
-            <p>Let us take you over the horizons</p>
-            <p><i class="bi bi-telephone-fill"></i> 915-201-0892</p>
-            <p><i class="bi bi-envelope-fill"></i> sales@horizonsdevs.com</p>
-        </div>
-    </div>
-</section>
+	<div class="grid">
+		<form on:submit|preventDefault={handleSubmit}>
+			<div class="field">
+				<label for="name">Name</label>
+				<input id="name" name="name" type="text" required autocomplete="name" />
+			</div>
+
+			<div class="field">
+				<label for="email">Email</label>
+				<input id="email" name="email" type="email" required autocomplete="email" />
+			</div>
+
+			<div class="field">
+				<label for="message">Message</label>
+				<textarea id="message" name="message" rows="5" required></textarea>
+			</div>
+
+			<button type="submit" disabled={status === 'sending'}>
+				{status === 'sending' ? 'Sending…' : 'Send message'}
+			</button>
+
+			{#if status === 'success'}
+				<p class="status ok" role="status">Sent. I'll get back to you.</p>
+			{:else if status === 'error'}
+				<p class="status bad" role="alert">
+					That didn't go through. Email me directly at <a href="mailto:{site.email}">{site.email}</a
+					>.
+				</p>
+			{/if}
+		</form>
+
+		<ul class="links">
+			{#each links as link}
+				<li>
+					<a href={link.href} target="_blank" rel="noopener">
+						<span class="link-label">{link.label}</span>
+						<span class="link-value">{link.value}</span>
+						<span class="link-arrow" aria-hidden="true">↗</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</div>
+</div>
 
 <style>
-    @import url('https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.7.2/font/bootstrap-icons.min.css');
+	.grid {
+		display: grid;
+		gap: var(--space-5);
+		margin-top: var(--space-5);
+	}
 
-    :root {
-        --text-color: #e2e2e2;
-        --bg-color: rgba(0, 0, 0, 0.4);
-        --accent-color: #e53d00;
-        --box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.3);
-        --input-bg: rgba(255, 255, 255, 0.05);
-        --button-color: #e53d00;
-        --button-text: #fff;
-        --info-bg: rgba(0, 0, 0, 0.4);
-        --text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.6);
-    }
+	.field {
+		margin-bottom: var(--space-2);
+	}
 
-    [data-theme='light'] {
-        --text-color: #323232;
-        --bg-color: rgba(255, 255, 255, 0.5);
-        --accent-color: #7e7f9a;
-        --box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.15);
-        --input-bg: rgba(0, 0, 0, 0.05);
-        --button-color: #7e7f9a;
-        --button-text: #fff;
-        --info-bg: rgba(240, 240, 240, 0.5);
-        --text-shadow: 1px 1px 4px rgba(255, 255, 255, 0.6);
-    }
+	label {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--text-faint);
+		margin-bottom: 0.4rem;
+	}
 
-    .contact-section {
-        padding: 4rem 2rem;
-        text-align: center;
-        color: var(--text-color);
-    }
+	input,
+	textarea {
+		width: 100%;
+		padding: 0.85rem 1rem;
+		font-family: inherit;
+		font-size: var(--step-0);
+		color: var(--text);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		transition:
+			border-color 0.25s var(--ease),
+			background-color 0.25s var(--ease);
+	}
 
-    .contact-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 2rem;
-        flex-wrap: wrap;
-        max-width: 1200px;
-        margin: 0 auto;
-    }
+	input:focus,
+	textarea:focus {
+		outline: none;
+		border-color: var(--accent);
+		background: var(--surface-hover);
+	}
 
-    .contact-form, .contact-info {
-        backdrop-filter: blur(10px);
-        padding: 2rem;
-        border-radius: 1.5rem;
-        width: 100%;
-        max-width: 500px;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
+	textarea {
+		resize: vertical;
+		min-height: 130px;
+	}
 
-    .contact-form:hover, .contact-info:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 16px var(--box-shadow);
-    }
+	button {
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		padding: 0.9rem 1.9rem;
+		margin-top: var(--space-1);
+		background: var(--accent);
+		color: var(--accent-contrast);
+		border: none;
+		border-radius: var(--radius-full);
+		cursor: pointer;
+		transition:
+			background-color 0.25s var(--ease),
+			transform 0.25s var(--ease);
+	}
 
-    h2 {
-        margin-bottom: 1rem;
-        font-size: 2rem;
-        color: var(--accent-color);
-        text-shadow: var(--text-shadow);
-    }
+	button:hover:not(:disabled) {
+		background: var(--accent-hover);
+		transform: translateY(-2px);
+	}
 
-    p {
-        margin: 0.5rem 0;
-        font-size: 1.1rem;
-        text-shadow: var(--text-shadow);
-    }
+	button:disabled {
+		opacity: 0.55;
+		cursor: default;
+	}
 
-    .input-group {
-        margin-bottom: 1rem;
-    }
+	.status {
+		margin: var(--space-2) 0 0;
+		font-size: var(--step--1);
+	}
 
-    input, textarea {
-        width: 100%;
-        padding: 0.8rem;
-        margin: 0.2rem 0;
-        border-radius: 0.5rem;
-        background-color: var(--input-bg);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        color: var(--text-color);
-        outline: none;
-        text-shadow: var(--text-shadow);
-    }
+	.status.ok {
+		color: var(--accent);
+	}
 
-    textarea {
-        resize: none;
-        height: 120px;
-    }
+	.status.bad {
+		color: var(--text-muted);
+	}
 
-    button {
-        padding: 0.8rem 2rem;
-        background-color: var(--button-color);
-        color: var(--button-text);
-        border: none;
-        border-radius: 0.5rem;
-        cursor: pointer;
-        transition: background-color 0.3s ease;
-        text-shadow: var(--text-shadow);
-    }
+	.links {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: var(--space-1);
+		align-self: start;
+	}
 
-    button:hover {
-        background-color: darken(var(--button-color), 10%);
-    }
+	.links a {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+		padding: var(--space-2) var(--space-3);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		text-decoration: none;
+		transition:
+			background-color 0.3s var(--ease),
+			border-color 0.3s var(--ease),
+			transform 0.3s var(--ease);
+	}
 
-    i {
-        margin-right: 0.5rem;
-        font-size: 1.2rem;
-        text-shadow: var(--text-shadow);
-    }
+	.links a:hover {
+		background: var(--surface-hover);
+		border-color: var(--border-strong);
+		transform: translateX(4px);
+	}
 
-    @media (max-width: 768px) {
-        .contact-container {
-            flex-direction: column;
-        }
+	.link-label {
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--text-faint);
+		width: 5.5rem;
+		flex-shrink: 0;
+	}
 
-        .contact-form, .contact-info {
-            max-width: 100%;
-        }
-    }
+	.link-value {
+		flex: 1;
+		color: var(--text);
+		word-break: break-word;
+	}
+
+	.link-arrow {
+		color: var(--text-faint);
+		transition: color 0.25s var(--ease);
+	}
+
+	.links a:hover .link-arrow,
+	.links a:hover .link-value {
+		color: var(--accent);
+	}
+
+	@media (min-width: 860px) {
+		.grid {
+			grid-template-columns: 1.15fr 0.85fr;
+			gap: var(--space-5);
+		}
+	}
 </style>

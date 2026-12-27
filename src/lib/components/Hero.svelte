@@ -1,229 +1,254 @@
 <script>
-	import { onMount } from 'svelte';
-	import { theme } from '../stores/themeStore';
+	import { onMount, onDestroy } from 'svelte';
+	import { site, hats } from '$lib/content.js';
 
-	let currentIndex = 0;
-	let carouselItems = [
-		'Reach New Horizons',
-		'Expand Your Reach, One Click at a Time',
-		"Let's Talk Web",
-		"We Don't Build Websites, We Build Experiences",
-		'Break Boundaries, Own the Web'
-	];
-
-	let animationClass = 'slide-in';
-	let carouselHeight = 'auto';
-	let currentTheme = 'dark';
-
-	// Subscribe to theme changes
-	theme.subscribe(value => {
-		currentTheme = value;
-	});
-
-	function adjustHeight() {
-		const carouselElement = document.querySelector('.carousel');
-		if (carouselElement) {
-			carouselHeight = `${carouselElement.clientHeight}px`;
-		}
-	}
+	let index = 0;
+	let visible = true;
+	let timer;
 
 	onMount(() => {
-		adjustHeight(); // Set initial height
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-		const changeText = () => {
-			animationClass = 'slide-out';
-
+		timer = setInterval(() => {
+			visible = false;
 			setTimeout(() => {
-				currentIndex = (currentIndex + 1) % carouselItems.length;
-				animationClass = 'slide-in';
-				setTimeout(adjustHeight, 50);
-			}, 500); // Sync with animation duration
-		};
-
-		setInterval(changeText, 3000);
+				index = (index + 1) % hats.length;
+				visible = true;
+			}, 320);
+		}, 3600);
 	});
+
+	onDestroy(() => clearInterval(timer));
+
+	function scrollToSection(id) {
+		document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
 </script>
 
-<div class="hero" data-theme={currentTheme}>
-	<div class="logo">
-		<img src="/logo.png" alt="Horizons Devs Logo" width="300" height="200" />
+<div class="hero">
+	<div class="hero-inner">
+		<p class="status">
+			<span class="dot"></span>
+			{site.location} · Available to talk
+		</p>
+
+		<h1 class="wordmark">steven carrillo</h1>
+
+		<div class="rotator" aria-live="polite">
+			<span class="hat" class:visible>{hats[index]}</span>
+		</div>
+
+		<p class="tagline">{site.tagline}</p>
+
+		<div class="actions">
+			<button class="btn btn-primary" on:click={() => scrollToSection('now')}>
+				What I'm working on
+			</button>
+			<button class="btn btn-ghost" on:click={() => scrollToSection('work')}> See the work </button>
+		</div>
 	</div>
-	<div class="carousel {animationClass}" style="height: {carouselHeight};">
-		{carouselItems[currentIndex]}
-	</div>
-	<button class="cta-button" on:click={() => alert('Welcome to Horizons Devs!')}>
-		Discover More
+
+	<button class="scroll-cue" on:click={() => scrollToSection('now')} aria-label="Scroll to content">
+		<span class="cue-line"></span>
 	</button>
-	<div class="fun-element">Elevate Your Project with Horizons Devs!</div>
 </div>
 
 <style>
-	@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
-
-	/* Theme Colors */
-	:root {
-		--bg-color: #323232;
-		--text-color: #f2f1ec;
-		--accent-color: #e53d00;
-		--button-bg: #e53d00;
-		--button-hover: #ff5722;
-	}
-
-	[data-theme='light'] {
-		--bg-color: #f2f1ec;
-		--text-color: #323232;
-		--accent-color: #7e7f9a;
-		--button-bg: #7e7f9a;
-		--button-hover: #6b6d8a;
-	}
-
 	.hero {
 		position: relative;
-		backdrop-filter: blur(10px);
+		min-height: 100dvh;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 100dvh;
-		color: var(--text-color);
-		text-align: center;
-		font-family: 'Montserrat', sans-serif;
-		flex-direction: column;
-		padding: 2rem;
-		overflow: hidden;
+		padding: var(--space-6) var(--space-3) var(--space-5);
 	}
 
-	.logo {
-		margin-bottom: 1.5rem;
-		animation: popIn 1s ease forwards;
+	.hero-inner {
+		width: 100%;
+		max-width: var(--container);
+		animation: rise 0.9s var(--ease) both;
 	}
 
-	@keyframes popIn {
-		0% {
+	@keyframes rise {
+		from {
 			opacity: 0;
-			transform: scale(0.5);
+			transform: translateY(14px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.status {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--text-muted);
+		margin: 0 0 var(--space-3);
+	}
+
+	.dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
+		box-shadow: 0 0 0 0 var(--accent);
+		animation: pulse 2.4s ease-out infinite;
+	}
+
+	@keyframes pulse {
+		0% {
+			box-shadow: 0 0 0 0 var(--accent-wash);
+		}
+		70% {
+			box-shadow: 0 0 0 9px transparent;
 		}
 		100% {
-			opacity: 1;
-			transform: scale(1);
+			box-shadow: 0 0 0 0 transparent;
 		}
 	}
 
-	.carousel {
-		position: relative;
-		margin-top: 1rem;
-		font-size: 3rem;
-		font-weight: 800;
-		margin-bottom: 1.5rem;
-		white-space: normal;
-		word-wrap: break-word;
-		overflow-wrap: break-word;
-		max-width: 90vw;
-		text-align: center;
-		min-height: 4rem;
-		transition: all 0.5s ease;
+	.wordmark {
+		font-family: var(--font-display);
+		font-weight: 900;
+		/* Scales from phone to ultrawide without a stack of breakpoints */
+		font-size: clamp(3rem, 13vw, 11rem);
+		letter-spacing: -0.05em;
+		line-height: 0.85;
+		margin: 0;
+		color: var(--text);
 	}
 
-	.slide-in {
-		animation: slideIn 0.5s ease forwards;
+	.rotator {
+		height: 2.4em;
+		display: flex;
+		align-items: center;
+		margin-top: var(--space-2);
+		font-family: var(--font-mono);
+		font-size: clamp(0.85rem, 2.2vw, 1.4rem);
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--accent);
 	}
 
-	.slide-out {
-		animation: slideOut 0.5s ease forwards;
+	.hat {
+		opacity: 0;
+		transform: translateY(8px);
+		transition:
+			opacity 0.32s var(--ease),
+			transform 0.32s var(--ease);
 	}
 
-	@keyframes slideIn {
-		from {
-			opacity: 0;
-			transform: translateX(50%);
-		}
-		to {
-			opacity: 1;
-			transform: translateX(0);
-		}
+	.hat.visible {
+		opacity: 1;
+		transform: none;
 	}
 
-	@keyframes slideOut {
-		from {
-			opacity: 1;
-			transform: translateX(0);
-		}
-		to {
-			opacity: 0;
-			transform: translateX(-50%);
-		}
+	.tagline {
+		font-size: var(--step-1);
+		line-height: 1.55;
+		color: var(--text-muted);
+		max-width: 54ch;
+		margin: var(--space-2) 0 var(--space-4);
 	}
 
-	.cta-button {
-		margin-top: 2rem;
-		padding: 1rem 2.5rem;
-		font-size: 1.3rem;
-		background-color: var(--button-bg);
-		color: var(--text-color);
-		border: none;
-		border-radius: 30px;
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.btn {
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		padding: 0.95rem 1.8rem;
+		border-radius: var(--radius-full);
 		cursor: pointer;
-		transition: transform 0.3s ease, background-color 0.3s;
+		transition:
+			background-color 0.25s var(--ease),
+			border-color 0.25s var(--ease),
+			transform 0.25s var(--ease);
 	}
 
-	.cta-button:hover {
-		transform: scale(1.05);
-		background-color: var(--button-hover);
+	.btn:hover {
+		transform: translateY(-2px);
 	}
 
-	.fun-element {
+	.btn-primary {
+		background: var(--accent);
+		color: var(--accent-contrast);
+		border: 1px solid var(--accent);
+	}
+
+	.btn-primary:hover {
+		background: var(--accent-hover);
+		border-color: var(--accent-hover);
+	}
+
+	.btn-ghost {
+		background: transparent;
+		color: var(--text);
+		border: 1px solid var(--border-strong);
+	}
+
+	.btn-ghost:hover {
+		background: var(--surface-hover);
+		border-color: var(--text-muted);
+	}
+
+	.scroll-cue {
 		position: absolute;
-		bottom: 3%;
-		right: 3%;
-		font-size: 1.5rem;
-		color: var(--accent-color);
-		opacity: 0.8;
-		animation: bounce 1.5s infinite alternate;
-		font-weight: light;
+		bottom: var(--space-4);
+		left: 50%;
+		transform: translateX(-50%);
+		background: none;
+		border: none;
+		cursor: pointer;
+		padding: var(--space-2);
 	}
 
-	@keyframes bounce {
-		from {
-			transform: translateY(0);
-		}
-		to {
-			transform: translateY(-10px);
-		}
+	.cue-line {
+		display: block;
+		width: 1px;
+		height: 44px;
+		background: linear-gradient(to bottom, transparent, var(--text-faint));
+		animation: cue 2.4s ease-in-out infinite;
 	}
 
-	@media (max-width: 1125px) {
-		.carousel {
-			font-size: 2rem;
-			max-width: 85vw;
+	@keyframes cue {
+		0%,
+		100% {
+			opacity: 0.3;
+			transform: scaleY(0.7);
+			transform-origin: top;
 		}
-
-		.cta-button {
-			font-size: 1rem;
-			padding: 0.8rem 2rem;
-		}
-
-		.fun-element {
-			font-size: 1.2rem;
+		50% {
+			opacity: 1;
+			transform: scaleY(1);
+			transform-origin: top;
 		}
 	}
 
-	@media (max-width: 480px) {
-		.carousel {
-			font-size: 1.5rem;
-			max-width: 80vw;
+	@media (max-width: 640px) {
+		.actions {
+			flex-direction: column;
+			align-items: stretch;
 		}
 
-		.logo img {
-			width: 150px;
-			height: 100px;
+		.btn {
+			text-align: center;
 		}
 
-		.cta-button {
-			font-size: 0.9rem;
-			padding: 0.6rem 1.5rem;
-		}
-
-		.fun-element {
-			font-size: 1rem;
+		.scroll-cue {
+			display: none;
 		}
 	}
 </style>

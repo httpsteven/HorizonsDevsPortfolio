@@ -1,52 +1,62 @@
 <script>
-  import MovingBlob from '$lib/components/MovingGradient.svelte';
-  import Navbar from '$lib/components/Navbar.svelte';
-  import Footer from '$lib/components/Footer.svelte';
-  export const prerender = true;
+	import '../app.css';
+	import Backdrop from '$lib/components/Backdrop.svelte';
+	import Navbar from '$lib/components/Navbar.svelte';
+	import Footer from '$lib/components/Footer.svelte';
+	import CharacterScroller from '$lib/components/CharacterScroller.svelte';
+	import { theme } from '$lib/stores/themeStore';
+	import { gameOpen, closeGame } from '$lib/stores/gameStore';
+
+	// Page options (prerender/ssr/csr) live in +layout.js — SvelteKit ignores them here.
+
+	// Kept out of the initial bundle — most visitors never open the game.
+	let GameModal = null;
+
+	$: if ($gameOpen && !GameModal) {
+		import('$lib/components/GameModal.svelte').then((mod) => {
+			GameModal = mod.default;
+		});
+	}
 </script>
 
-<MovingBlob speed={50} density={8} />
+<svelte:head>
+	<meta name="theme-color" content={$theme === 'light' ? '#f2f1ec' : '#0a0a0a'} />
+</svelte:head>
+
+<Backdrop />
 <Navbar />
 
-<div class="content">
-  <main class="text-white">
-    <slot />
-  </main>
-</div>
+<a class="skip" href="#main">Skip to content</a>
+
+<main id="main">
+	<slot />
+</main>
 
 <Footer />
 
-<head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-</head>
+<CharacterScroller />
+
+{#if $gameOpen && GameModal}
+	<svelte:component this={GameModal} on:close={closeGame} />
+{/if}
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+	.skip {
+		position: absolute;
+		left: -9999px;
+		top: 0;
+		z-index: 2000;
+		padding: 0.75rem 1.25rem;
+		border-radius: var(--radius);
+		background: var(--accent);
+		color: var(--accent-contrast);
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		text-decoration: none;
+	}
 
-  body, html {
-    font-family: 'Montserrat', sans-serif;
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    width: 100%;
-    overflow-x: hidden;
-  }
-
-  /* Make sure the content takes up at least full height */
-  .content {
-    min-height: calc(100vh - 100px); /* Adjust based on the footer height */
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-  }
-
-  main {
-    position: relative;
-    z-index: 1;
-  }
-
-  footer {
-    margin-top: auto;
-  }
+	.skip:focus {
+		left: var(--space-2);
+		top: var(--space-2);
+	}
 </style>

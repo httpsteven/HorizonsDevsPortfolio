@@ -1,193 +1,525 @@
 <script>
-    import { theme } from '../stores/themeStore';
+	import { projects } from '$lib/content.js';
 
-    export let title = "Our Portfolio";
-    let currentTheme = 'dark';
+	/*
+	 * Assets are resolved by glob rather than named imports so filename casing
+	 * can't break a case-sensitive build, and adding a screenshot to
+	 * src/lib/assets/ is enough to make it show up.
+	 */
+	const imageFiles = import.meta.glob('../assets/*.webp', {
+		eager: true,
+		query: '?url',
+		import: 'default'
+	});
+	const videoFiles = import.meta.glob('../assets/*.mp4', {
+		eager: true,
+		query: '?url',
+		import: 'default'
+	});
 
-    let projects = [
-        {
-            name: "915 MVMT",
-            description: "Premiere party bus service in El Paso and Las Cruces.",
-            link: "https://915mvmt.com"
-        },
-        {
-            name: "LumiAura",
-            description: "Event management and media sharing platform for weddings and special events.",
-            link: "https://lumiaura.net"
-        },
-        {
-            name: "Tsundoku Depot",
-            description: "Upcoming platform for managing comic book online store",
-            link: "https://tsundokudepot.com"
-        },
-        {
-            name: "Vidipro Photo & Video",
-            description: "Professional photo and video services informational website",
-            link: "https://vidiprophotovideo.com"
-        },
-        {
-            name: "Navarrete El Paso",
-            description: "El Paso Beef Jerky Web Store",
-            link: "https://navarreteelpaso.com"
-        }
-    ];
+	const basename = (path) => path.split('/').pop() ?? '';
 
-    theme.subscribe(value => {
-        currentTheme = value;
-    });
+	/** Sorts so foo9 comes before foo10. */
+	const natural = (a, b) => basename(a).localeCompare(basename(b), undefined, { numeric: true });
+
+	function mediaFor(prefix, type) {
+		const files = type === 'video' ? videoFiles : imageFiles;
+		return Object.keys(files)
+			.filter((path) => basename(path).toLowerCase().startsWith(prefix))
+			.sort(natural)
+			.map((path) => ({ type, src: files[path] }));
+	}
+
+	const mediaBySlug = {
+		homelab: mediaFor('homelab', 'image'),
+		deskpanel: mediaFor('deskpanel', 'image'),
+		lumiaura: mediaFor('lumiaura', 'image'),
+		infiltr8: mediaFor('infiltr8', 'video'),
+		jeopardy: mediaFor('jeopardy', 'image')
+	};
+
+	let active = null;
+	let mediaIndex = 0;
+	let dialog;
+	let lastFocused;
+
+	$: media = active ? (mediaBySlug[active.slug] ?? []) : [];
+
+	function open(project) {
+		lastFocused = document.activeElement;
+		active = project;
+		mediaIndex = 0;
+		document.body.style.overflow = 'hidden';
+		// Move focus into the dialog once it exists
+		setTimeout(() => dialog?.focus(), 0);
+	}
+
+	function close() {
+		active = null;
+		document.body.style.overflow = '';
+		lastFocused?.focus?.();
+	}
+
+	function step(delta) {
+		if (!media.length) return;
+		mediaIndex = (mediaIndex + delta + media.length) % media.length;
+	}
+
+	function onKeydown(event) {
+		if (!active) return;
+		if (event.key === 'Escape') close();
+		if (event.key === 'ArrowRight') step(1);
+		if (event.key === 'ArrowLeft') step(-1);
+	}
 </script>
 
-<section id="portfolio" class="portfolio-section" data-theme="{currentTheme}">
-    <div class="container">
-        <h2>{title}</h2>
-        <div class="portfolio-grid">
-            {#each projects as project}
-                <div class="portfolio-card">
-                    <h3>{project.name}</h3>
-                    <p>{project.description}</p>
-                    <a href="{project.link}" target="_blank" class="view-btn">View Project</a>
-                </div>
-            {/each}
-        </div>
-    </div>
-</section>
+<svelte:window on:keydown={onKeydown} />
+
+<div class="section">
+	<p class="eyebrow">Work</p>
+	<h2 class="section-title">Things I've built</h2>
+
+	<ul class="list">
+		{#each projects as project}
+			<li>
+				<button class="row" on:click={() => open(project)}>
+					<div class="row-main">
+						<div class="row-head">
+							<h3>{project.title}</h3>
+							<span class="meta">{project.year} · {project.status}</span>
+						</div>
+						<p class="row-tagline">{project.tagline}</p>
+						<p class="row-desc">{project.description}</p>
+						<div class="tags">
+							{#each project.tech.slice(0, 4) as tech}
+								<span class="tag">{tech}</span>
+							{/each}
+							{#if project.tech.length > 4}
+								<span class="tag tag-more">+{project.tech.length - 4}</span>
+							{/if}
+						</div>
+					</div>
+					<span class="arrow" aria-hidden="true">→</span>
+				</button>
+			</li>
+		{/each}
+	</ul>
+</div>
+
+{#if active}
+	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions -->
+	<div class="overlay" on:click={close} role="presentation">
+		<div
+			class="panel"
+			role="dialog"
+			aria-modal="true"
+			aria-label={active.title}
+			tabindex="-1"
+			bind:this={dialog}
+			on:click|stopPropagation
+		>
+			<header class="panel-head">
+				<div>
+					<h3>{active.title}</h3>
+					<span class="meta">{active.year} · {active.status}</span>
+				</div>
+				<button class="close" on:click={close} aria-label="Close">✕</button>
+			</header>
+
+			{#if media.length}
+				<div class="viewer">
+					{#if media[mediaIndex].type === 'image'}
+						<img src={media[mediaIndex].src} alt="{active.title} screenshot {mediaIndex + 1}" />
+					{:else}
+						<!-- svelte-ignore a11y-media-has-caption -->
+						<video src={media[mediaIndex].src} controls autoplay muted loop></video>
+					{/if}
+
+					{#if media.length > 1}
+						<button class="nav prev" on:click={() => step(-1)} aria-label="Previous">‹</button>
+						<button class="nav next" on:click={() => step(1)} aria-label="Next">›</button>
+						<span class="counter">{mediaIndex + 1} / {media.length}</span>
+					{/if}
+				</div>
+			{/if}
+
+			<div class="panel-body">
+				<section>
+					<h4>Overview</h4>
+					<p>{active.overview}</p>
+				</section>
+
+				<section>
+					<h4>Built with</h4>
+					<div class="tags">
+						{#each active.tech as tech}
+							<span class="tag">{tech}</span>
+						{/each}
+					</div>
+				</section>
+
+				<section>
+					<h4>Features</h4>
+					<ul class="features">
+						{#each active.features as feature}
+							<li>{feature}</li>
+						{/each}
+					</ul>
+				</section>
+
+				<section>
+					<h4>What was hard</h4>
+					<p>{active.challenges}</p>
+				</section>
+
+				<section>
+					<h4>My role</h4>
+					<p>{active.role}</p>
+				</section>
+
+				{#if active.link}
+					<a class="visit" href={active.link} target="_blank" rel="noopener">
+						Visit {active.title} ↗
+					</a>
+				{/if}
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
-    :root {
-        --primary-color: #e53d00;
-        --secondary-color: #fff;
-        --text-color: #eee;
-        --bg-color: rgba(255, 255, 255, 0.02);
-        --card-bg: rgba(255, 255, 255, 0.1);
-        --border-color: rgba(255, 255, 255, 0.2);
-        --box-shadow: rgba(0, 0, 0, 0.2);
-        --hover-color: #ff5722;
-    }
+	.list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: var(--space-2);
+	}
 
-    [data-theme='light'] {
-        --primary-color: #7e7f9a;
-        --secondary-color: #000;
-        --text-color: #333;
-        --bg-color: rgba(255, 255, 255, 0.8);
-        --card-bg: rgba(240, 240, 240, 0.8);
-        --border-color: rgba(0, 0, 0, 0.2);
-        --box-shadow: rgba(0, 0, 0, 0.1);
-        --hover-color: #7e7f9a;
-    }
+	.row {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-3);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		text-align: left;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		transition:
+			background-color 0.3s var(--ease),
+			border-color 0.3s var(--ease),
+			transform 0.3s var(--ease);
+	}
 
-    [data-theme='dark'] {
-        --primary-color: #e53d00;
-        --secondary-color: #fff;
-        --text-color: #eee;
-        --bg-color: rgba(255, 255, 255, 0.02);
-        --card-bg: rgba(255, 255, 255, 0.1);
-        --border-color: rgba(255, 255, 255, 0.2);
-        --box-shadow: rgba(0, 0, 0, 0.2);
-        --hover-color: #ff5722;
-    }
+	.row:hover {
+		background: var(--surface-hover);
+		border-color: var(--border-strong);
+		transform: translateY(-3px);
+	}
 
-    .portfolio-section {
-        padding: 6rem 2rem;
-        text-align: center;
-        backdrop-filter: blur(20px);
-        background: var(--bg-color);
-        border-radius: 20px;
-        transition: all 0.3s ease;
-    }
+	.row-main {
+		flex: 1;
+		min-width: 0;
+	}
 
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
+	.row-head {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
 
-    h2 {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 800;
-        font-size: 3rem;
-        margin-bottom: 2.5rem;
-        color: var(--secondary-color);
-        text-shadow: 0 2px 8px var(--box-shadow);
-    }
+	.row-head h3 {
+		font-size: var(--step-2);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
 
-    .portfolio-grid {
-        display: grid;
-        gap: 2.5rem;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    }
+	.meta {
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		color: var(--text-faint);
+	}
 
-    .portfolio-card {
-        background: var(--card-bg);
-        border: 1px solid var(--border-color);
-        backdrop-filter: blur(15px);
-        box-shadow: 0 8px 32px var(--box-shadow);
-        border-radius: 1rem;
-        padding: 2rem;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
+	.row-tagline {
+		margin: 0.5rem 0 0;
+		color: var(--accent);
+		font-size: var(--step-0);
+	}
 
-    .portfolio-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 12px 24px var(--box-shadow);
-    }
+	.row-desc {
+		margin: 0.5rem 0 0;
+		color: var(--text-muted);
+		max-width: var(--measure);
+	}
 
-    h3 {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 600;
-        font-size: 1.8rem;
-        margin-bottom: 0.8rem;
-        color: var(--primary-color);
-        text-shadow: 0 1px 4px var(--box-shadow);
-    }
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: var(--space-2);
+	}
 
-    p {
-        font-family: 'Montserrat', sans-serif;
-        font-weight: 400;
-        font-size: 1.1rem;
-        line-height: 1.6;
-        color: var(--text-color);
-        margin-bottom: 1rem;
-    }
+	.tag {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		color: var(--text-muted);
+	}
 
-    .view-btn {
-        font-family: 'Montserrat', sans-serif;
-        display: inline-block;
-        margin-top: 1rem;
-        padding: 0.7rem 1.5rem;
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--secondary-color);
-        background: var(--primary-color);
-        border: none;
-        border-radius: 0.5rem;
-        text-decoration: none;
-        transition: background 0.3s, transform 0.2s;
-    }
+	.tag-more {
+		color: var(--text-faint);
+	}
 
-    .view-btn:hover {
-        background: var(--hover-color);
-        transform: scale(1.05);
-    }
+	.arrow {
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		width: 40px;
+		height: 40px;
+		border-radius: var(--radius-full);
+		border: 1px solid var(--border);
+		font-size: 1.1rem;
+		color: var(--text-faint);
+		transition:
+			transform 0.3s var(--ease),
+			color 0.3s var(--ease),
+			border-color 0.3s var(--ease),
+			background-color 0.3s var(--ease);
+	}
 
-    @media (max-width: 768px) {
-        h2 {
-            font-size: 2.5rem;
-        }
+	.row:hover .arrow {
+		transform: translateX(4px);
+		color: var(--accent-contrast);
+		background: var(--accent);
+		border-color: var(--accent);
+	}
 
-        h3 {
-            font-size: 1.6rem;
-        }
+	/* --- Modal --- */
 
-        p {
-            font-size: 1rem;
-        }
+	.overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 1100;
+		background: rgba(0, 0, 0, 0.72);
+		backdrop-filter: blur(6px);
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		padding: var(--space-3);
+		overflow-y: auto;
+		animation: fade 0.2s var(--ease);
+	}
 
-        .portfolio-card {
-            padding: 1.5rem;
-        }
+	@keyframes fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
 
-        .view-btn {
-            font-size: 0.9rem;
-            padding: 0.6rem 1.2rem;
-        }
-    }
+	.panel {
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		width: min(880px, 100%);
+		margin: auto;
+		animation: lift 0.28s var(--ease);
+	}
+
+	@keyframes lift {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.panel-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--space-2);
+		padding: var(--space-3);
+		border-bottom: 1px solid var(--border);
+		position: sticky;
+		top: 0;
+		background: var(--bg);
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		z-index: 2;
+	}
+
+	.panel-head h3 {
+		font-size: var(--step-2);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.close {
+		background: none;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		color: var(--text-muted);
+		width: 36px;
+		height: 36px;
+		flex-shrink: 0;
+		cursor: pointer;
+		transition:
+			color 0.2s var(--ease),
+			border-color 0.2s var(--ease);
+	}
+
+	.close:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+
+	.viewer {
+		position: relative;
+		background: var(--surface);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.viewer img,
+	.viewer video {
+		display: block;
+		width: 100%;
+		max-height: 52vh;
+		object-fit: contain;
+	}
+
+	.panel-body section {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: var(--space-3);
+	}
+
+	.nav {
+		position: absolute;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 40px;
+		height: 40px;
+		border: 1px solid var(--border);
+		border-radius: 50%;
+		background: rgba(10, 10, 10, 0.7);
+		color: #fff;
+		font-size: 1.4rem;
+		line-height: 1;
+		cursor: pointer;
+		transition: background-color 0.2s var(--ease);
+	}
+
+	.nav:hover {
+		background: var(--accent);
+		border-color: var(--accent);
+	}
+
+	.prev {
+		left: var(--space-2);
+	}
+
+	.next {
+		right: var(--space-2);
+	}
+
+	.counter {
+		position: absolute;
+		bottom: var(--space-2);
+		right: var(--space-2);
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		padding: 0.25rem 0.7rem;
+		border-radius: var(--radius-full);
+		background: rgba(10, 10, 10, 0.7);
+		color: #fff;
+	}
+
+	.panel-body {
+		padding: var(--space-3);
+		display: grid;
+		gap: var(--space-3);
+	}
+
+	.panel-body h4 {
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		font-weight: 500;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+		margin-bottom: 0.6rem;
+	}
+
+	.panel-body p {
+		margin: 0;
+		color: var(--text-muted);
+		line-height: 1.7;
+	}
+
+	.features {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	.features li {
+		position: relative;
+		padding-left: 1.3rem;
+		color: var(--text-muted);
+	}
+
+	.features li::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0.65em;
+		width: 6px;
+		height: 1px;
+		background: var(--accent);
+	}
+
+	.visit {
+		justify-self: start;
+		font-family: var(--font-mono);
+		font-size: var(--step--1);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		text-decoration: none;
+		padding: 0.85rem 1.6rem;
+		border-radius: var(--radius-full);
+		background: var(--accent);
+		color: var(--accent-contrast);
+		transition: background-color 0.25s var(--ease);
+	}
+
+	.visit:hover {
+		background: var(--accent-hover);
+	}
+
+	@media (min-width: 720px) {
+		.row {
+			padding: var(--space-4) var(--space-3);
+		}
+
+		.panel-head,
+		.panel-body {
+			padding: var(--space-4);
+		}
+	}
 </style>
