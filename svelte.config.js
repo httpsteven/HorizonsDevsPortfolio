@@ -1,21 +1,23 @@
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-node';
 import preprocess from 'svelte-preprocess';
 
 /** @type {import('@sveltejs/kit').Config} */
 export default {
 	kit: {
+		/*
+		 * adapter-node, not adapter-static: Hostinger provisions this as a Node
+		 * app and boots build/index.js. adapter-static emits no JS entry point,
+		 * so every request died with ERR_MODULE_NOT_FOUND.
+		 *
+		 * The site is still fully prerendered (see src/routes/+layout.js) — the
+		 * Node server just serves that prebuilt HTML rather than rendering it
+		 * per request.
+		 */
 		adapter: adapter({
-			// Static HTML + assets both land in ./build
-			pages: 'build',
-			assets: 'build',
-			// Everything is prerendered, so this is only for unknown paths.
-			// Naming it 404.html avoids colliding with the prerendered index.html
-			// and doubles as the SPA fallback on hosts that serve it that way.
-			fallback: '404.html',
-			precompress: false,
-			// Fail the build if a route ever stops being prerenderable, instead of
-			// silently shipping an empty shell.
-			strict: true
+			out: 'build',
+			// Apache's mod_deflate no longer sits in front, so precompress the
+			// assets at build time and let the Node server serve .br/.gz.
+			precompress: true
 		}),
 		prerender: {
 			handleMissingId: 'warn'

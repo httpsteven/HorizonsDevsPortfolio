@@ -3,6 +3,8 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<!-- Prerendered pages bypass hooks.server.js, so set this as a tag. -->
+	<meta name="referrer" content="strict-origin-when-cross-origin" />
 
 		<!-- Resolve the theme before first paint so the page never flashes the wrong one. -->
 		<script>
