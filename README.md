@@ -21,21 +21,39 @@ GitHub Pages, S3, anything).
 
 ### Deploying to Hostinger
 
-Hostinger shared hosting serves static files from `public_html` and **does not
-run a build step**, so don't point its Git integration at this repo — it would
-deploy the source, not the site.
+Hostinger builds this automatically from GitHub — it detects SvelteKit, runs
+`npm install` and `npm run build` on Node 22, and syncs `build/` into
+`public_html`. No manual upload needed.
 
-Build locally, then upload the **contents** of `build/` into `public_html`
-(File Manager or FTP), including the hidden `.htaccess`:
+hPanel build settings:
+
+| Field | Value |
+| --- | --- |
+| Build command | `npm run build` |
+| Output directory | `build` |
+| **Entry file** | **leave empty** |
+
+**The entry file must be blank.** Set it to anything (hPanel may prefill
+`svelte.config.js`) and Hostinger treats this as a server-side Node app, tries
+to run that file as a server, and every request 503s — the process exits
+immediately because the file only exports a config object. An empty entry file
+tells Hostinger to publish the build as a static site.
+
+Hostinger also requires the site to be fully prerendered, which is what
+`src/routes/+layout.js` does.
+
+`public_html` is overwritten on every deploy, so never edit files there by hand
+— change the repo and redeploy. That includes `static/.htaccess`, which is
+copied into the build root automatically and handles the 404 fallback, HTTPS
+and `www` redirects, gzip, and caching (one year immutable for
+`/_app/immutable/*`, revalidate-always for HTML).
+
+To build and serve it yourself instead:
 
 ```bash
 npm run build
+python3 -m http.server 4173 --directory build
 ```
-
-`static/.htaccess` is copied into the build root automatically. It handles the
-404 fallback, forces HTTPS, redirects `www` to the apex domain, enables gzip,
-and sets caching — one year immutable for `/_app/immutable/*`, revalidate-always
-for HTML so a deploy takes effect immediately.
 
 Preview the production build locally:
 
